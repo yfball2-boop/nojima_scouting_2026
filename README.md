@@ -1,0 +1,1 @@
+# nojima_scouting_2026
