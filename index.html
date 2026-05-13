@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ノジマ相模原ライズ 守備傾向分析レポート 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@300;400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #001141;
+    --navy-mid: #002080;
+    --navy-light: #0032C8;
+    --gold: #C8A000;
+    --gold-light: #FFD700;
+    --red-alert: #E8003C;
+    --green-safe: #00A878;
+    --amber-warn: #F07800;
+    --white: #FFFFFF;
+    --off-white: #F4F6FA;
+    --gray-100: #E8EAEF;
+    --gray-200: #C8CCd8;
+    --gray-400: #8890A8;
+    --gray-600: #505878;
+    --text-primary: #0A0F2C;
+    --text-secondary: #505878;
+    --text-muted: #8890A8;
+    --border: rgba(0,17,65,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'IBM Plex Sans', 'IBM Plex Sans JP', sans-serif;
+    background: var(--off-white);
+    color: var(--text-primary);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    background: var(--navy);
+    color: white;
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .header-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 40px 32px;
+    position: relative;
+    z-index: 2;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 320px; height: 320px;
+    border: 40px solid rgba(200,160,0,0.15);
+    border-radius: 50%;
+    z-index: 1;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -30px; left: 30%;
+    width: 200px; height: 200px;
+    border: 2px solid rgba(255,255,255,0.06);
+    border-radius: 50%;
+    z-index: 1;
+  }
+  .header-tag {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .header-tag::before {
+    content: '';
+    display: inline-block;
+    width: 20px; height: 2px;
+    background: var(--gold);
+  }
+  .header-title {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin-bottom: 6px;
+  }
+  .header-title span { color: var(--gold-light); }
+  .header-subtitle {
+    font-size: 14px;
+    color: rgba(255,255,255,0.55);
+    font-weight: 300;
+    margin-bottom: 28px;
+  }
+  .header-meta {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .meta-label {
+    font-size: 10px;
+    color: rgba(255,255,255,0.4);
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .meta-value {
+    font-size: 13px;
+    color: rgba(255,255,255,0.85);
+    font-weight: 500;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* ===== LAYOUT ===== */
+  .main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 40px;
+  }
+
+  /* ===== SECTION HEADER ===== */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    margin-top: 36px;
+  }
+  .section-header:first-child { margin-top: 0; }
+  .section-dot {
+    width: 8px; height: 8px;
+    background: var(--navy-light);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .section-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+  }
+  .section-line {
+    flex: 1;
+    height: 0.5px;
+    background: var(--border);
+  }
+
+  /* ===== KPI TILES ===== */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .kpi-card {
+    background: white;
+    border: 0.5px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-card.accent-red { border-top: 3px solid var(--red-alert); }
+  .kpi-card.accent-gold { border-top: 3px solid var(--gold); }
+  .kpi-card.accent-green { border-top: 3px solid var(--green-safe); }
+  .kpi-card.accent-navy { border-top: 3px solid var(--navy-light); }
+  .kpi-card.accent-amber { border-top: 3px solid var(--amber-warn); }
+  .kpi-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .kpi-value {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+    line-height: 1;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .kpi-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+  .kpi-delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-top: 6px;
+  }
+  .kpi-delta.up { background: rgba(232,0,60,0.08); color: var(--red-alert); }
+  .kpi-delta.down { background: rgba(0,168,120,0.08); color: var(--green-safe); }
+  .kpi-delta.neutral { background: rgba(80,88,120,0.08); color: var(--text-secondary); }
+
+  /* ===== COMPARISON BANNER ===== */
+  .compare-banner {
+    background: var(--navy);
+    border-radius: 10px;
+    padding: 18px 24px;
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .compare-banner .label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    flex-shrink: 0;
+  }
+  .compare-legend {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.8);
+    font-weight: 400;
+  }
+  .legend-swatch {
+    width: 16px; height: 10px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  /* ===== CHART GRID ===== */
+  .chart-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .chart-grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .card {
+    background: white;
+    border: 0.5px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 22px;
+  }
+  .card-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-badge {
+    font-size: 10px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 20px;
+    background: var(--gray-100);
+    color: var(--text-secondary);
+  }
+
+  /* ===== DUAL BAR CHARTS ===== */
+  .dual-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .dual-bar-label {
+    font-size: 11px;
+    color: var(--text-secondary);
+    font-family: 'IBM Plex Mono', monospace;
+    width: 80px;
+    flex-shrink: 0;
+    text-align: right;
+  }
+  .dual-bar-tracks {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .bar-track {
+    height: 14px;
+    background: var(--gray-100);
+    border-radius: 2px;
+    overflow: hidden;
+    position: relative;
+  }
+  .bar-fill-2025 {
+    height: 100%;
+    background: var(--gray-400);
+    border-radius: 2px;
+    transition: width 0.8s ease;
+    display: flex; align-items: center;
+  }
+  .bar-fill-2026 {
+    height: 100%;
+    background: var(--navy-light);
+    border-radius: 2px;
+    transition: width 0.8s ease;
+    display: flex; align-items: center;
+  }
+  .bar-pct {
+    font-size: 10px;
+    color: white;
+    font-weight: 600;
+    padding-left: 5px;
+    white-space: nowrap;
+  }
+  .dual-bar-values {
+    font-size: 10px;
+    color: var(--text-muted);
+    font-family: 'IBM Plex Mono', monospace;
+    width: 40px;
+    text-align: left;
+    flex-shrink: 0;
+  }
+
+  /* ===== SINGLE BAR (simple) ===== */
+  .bar-row-simple {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .bar-name-s {
+    font-size: 11px;
+    color: var(--text-secondary);
+    width: 80px;
+    flex-shrink: 0;
+    text-align: right;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .bar-track-s {
+    flex: 1;
+    height: 20px;
+    background: var(--gray-100);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .bar-fill-s {
+    height: 100%;
+    border-radius: 3px;
+    display: flex; align-items: center; padding-left: 6px;
+  }
+  .bar-val-s {
+    font-size: 10px;
+    font-weight: 600;
+    color: white;
+  }
+  .bar-stat {
+    font-size: 10px;
+    color: var(--text-muted);
+    width: 36px;
+    text-align: right;
+    flex-shrink: 0;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  /* ===== DOWN BLITZ TABLE ===== */
+  .down-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .down-table th {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 0 8px 10px;
+    text-align: center;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .down-table th:first-child { text-align: left; }
+  .down-table td {
+    padding: 10px 8px;
+    text-align: center;
+    border-bottom: 0.5px solid var(--border);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .down-table td:first-child {
+    text-align: left;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+  .down-table tr:last-child td { border-bottom: none; }
+  .pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .pill-red { background: rgba(232,0,60,0.1); color: var(--red-alert); }
+  .pill-green { background: rgba(0,168,120,0.1); color: var(--green-safe); }
+  .pill-gray { background: var(--gray-100); color: var(--text-secondary); }
+  .pill-amber { background: rgba(240,120,0,0.1); color: var(--amber-warn); }
+  .pill-navy { background: rgba(0,50,200,0.1); color: var(--navy-light); }
+
+  /* ===== HEAT MATRIX ===== */
+  .heat-wrap { overflow-x: auto; }
+  .heat-matrix {
+    border-collapse: collapse;
+    font-size: 11px;
+    width: 100%;
+  }
+  .heat-matrix th {
+    font-size: 10px;
+    color: var(--text-muted);
+    padding: 4px 8px;
+    font-weight: 500;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .heat-matrix td {
+    padding: 5px 8px;
+    text-align: center;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    min-width: 36px;
+  }
+  .heat-matrix .row-lbl {
+    text-align: right;
+    font-family: 'IBM Plex Sans', monospace;
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-weight: 500;
+    padding-right: 10px;
+    white-space: nowrap;
+  }
+  .h0 { background: var(--gray-100); color: var(--text-muted); }
+  .h1 { background: rgba(0,50,200,0.08); color: var(--navy-light); }
+  .h2 { background: rgba(0,50,200,0.18); color: var(--navy-mid); font-weight: 600; }
+  .h3 { background: rgba(0,50,200,0.35); color: white; font-weight: 700; }
+  .h4 { background: var(--navy-light); color: white; font-weight: 700; }
+
+  /* ===== YEAR COMPARISON TABLE ===== */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .compare-table th {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 8px 12px;
+    border-bottom: 1.5px solid var(--border);
+    color: var(--text-secondary);
+  }
+  .compare-table th.col-2025 { color: var(--gray-400); }
+  .compare-table th.col-2026 { color: var(--navy-light); }
+  .compare-table td {
+    padding: 10px 12px;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .compare-table tr:last-child td { border-bottom: none; }
+  .compare-table tr:hover td { background: var(--off-white); }
+  .compare-table .metric-name {
+    font-weight: 500;
+    color: var(--text-primary);
+    font-size: 12px;
+  }
+  .compare-table .val-2025 {
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--gray-400);
+    text-align: center;
+  }
+  .compare-table .val-2026 {
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--navy-light);
+    font-weight: 600;
+    text-align: center;
+  }
+  .compare-table .val-change { text-align: center; }
+
+  /* ===== INSIGHT CARDS ===== */
+  .insight-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .insight-card {
+    border-radius: 10px;
+    padding: 16px 18px;
+    border-left: 4px solid;
+  }
+  .insight-card.ic-red { background: rgba(232,0,60,0.05); border-color: var(--red-alert); }
+  .insight-card.ic-gold { background: rgba(200,160,0,0.07); border-color: var(--gold); }
+  .insight-card.ic-green { background: rgba(0,168,120,0.06); border-color: var(--green-safe); }
+  .insight-card.ic-amber { background: rgba(240,120,0,0.06); border-color: var(--amber-warn); }
+  .insight-card.ic-navy { background: rgba(0,50,200,0.05); border-color: var(--navy-light); }
+  .insight-icon { font-size: 15px; margin-bottom: 6px; }
+  .insight-title {
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 5px;
+  }
+  .ic-red .insight-title { color: var(--red-alert); }
+  .ic-gold .insight-title { color: #8A6E00; }
+  .ic-green .insight-title { color: #006655; }
+  .ic-amber .insight-title { color: #A05000; }
+  .ic-navy .insight-title { color: var(--navy-mid); }
+  .insight-body {
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+
+  /* ===== STUNT BADGES ===== */
+  .stunt-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .stunt-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    background: white;
+    border: 0.5px solid var(--border);
+    border-radius: 20px;
+    font-size: 11px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .stunt-count {
+    font-weight: 600;
+    color: var(--navy-light);
+  }
+  .stunt-name {
+    color: var(--text-secondary);
+  }
+  .stunt-badge.new-badge {
+    border-color: var(--amber-warn);
+    background: rgba(240,120,0,0.04);
+  }
+  .stunt-badge.new-badge .stunt-name { color: var(--amber-warn); }
+  .stunt-badge.gone-badge {
+    opacity: 0.4;
+    text-decoration: line-through;
+  }
+  .new-tag {
+    font-size: 9px;
+    font-weight: 700;
+    background: var(--amber-warn);
+    color: white;
+    padding: 1px 5px;
+    border-radius: 3px;
+    letter-spacing: 0.05em;
+  }
+
+  /* ===== CHANGE INDICATOR ===== */
+  .change-up { color: var(--red-alert); font-weight: 600; font-family: 'IBM Plex Mono', monospace; font-size: 11px; }
+  .change-down { color: var(--green-safe); font-weight: 600; font-family: 'IBM Plex Mono', monospace; font-size: 11px; }
+  .change-same { color: var(--text-muted); font-family: 'IBM Plex Mono', monospace; font-size: 11px; }
+
+  /* ===== FOOTER ===== */
+  .footer {
+    background: var(--navy);
+    color: rgba(255,255,255,0.4);
+    font-size: 11px;
+    padding: 20px 40px;
+    text-align: center;
+    margin-top: 48px;
+  }
+  .footer strong { color: rgba(255,255,255,0.7); }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 800px) {
+    .main { padding: 20px; }
+    .header-inner { padding: 24px 20px; }
+    .kpi-row { grid-template-columns: repeat(2, 1fr); }
+    .chart-grid, .chart-grid-3, .insight-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<div class="header">
+  <div class="header-inner">
+    <div class="header-tag">IBM BIG BLUE — Defensive Scouting Report</div>
+    <div class="header-title">ノジマ相模原<span>ライズ</span><br>守備傾向分析レポート</div>
+    <div class="header-subtitle">2025年（オービック戦・富士通戦）vs 2026年（IBM戦）比較版</div>
+    <div class="header-meta">
+      <div class="meta-item">
+        <div class="meta-label">2026データ</div>
+        <div class="meta-value">2026-05-13 / IBM戦 / 40プレー</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">2025データ</div>
+        <div class="meta-value">OBIC戦 57p + 富士通戦 57p = 114p</div>
+      </div>
+      <div class="meta-item">
+        <div class="meta-label">分析対象</div>
+        <div class="meta-value">ODK = D (守備プレーのみ)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MAIN ===== -->
+<div class="main">
+
+  <!-- KPI ROW -->
+  <div class="section-header" style="margin-top:0;">
+    <div class="section-dot"></div>
+    <div class="section-title">主要指標サマリー</div>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi-card accent-navy">
+      <div class="kpi-label">2026 総プレー</div>
+      <div class="kpi-value">40</div>
+      <div class="kpi-sub">IBM戦 1試合</div>
+    </div>
+    <div class="kpi-card accent-navy">
+      <div class="kpi-label">ベースフロント</div>
+      <div class="kpi-value">OVER</div>
+      <div class="kpi-sub">57.5% — 2025年も同様</div>
+      <div class="kpi-delta neutral">→ 継続</div>
+    </div>
+    <div class="kpi-card accent-amber">
+      <div class="kpi-label">2026 ブリッツ率</div>
+      <div class="kpi-value">22.5%</div>
+      <div class="kpi-sub">2025年: 27.2%</div>
+      <div class="kpi-delta down">▼ 4.7pt 減少</div>
+    </div>
+    <div class="kpi-card accent-red">
+      <div class="kpi-label">2ndダウン ブリッツ</div>
+      <div class="kpi-value">41.7%</div>
+      <div class="kpi-sub">2025年: 36.4%</div>
+      <div class="kpi-delta up">▲ 5.3pt 増加</div>
+    </div>
+    <div class="kpi-card accent-red">
+      <div class="kpi-label">3rdダウン ブリッツ</div>
+      <div class="kpi-value">0%</div>
+      <div class="kpi-sub">2025年: 26.3%</div>
+      <div class="kpi-delta down">▼ 大幅減 ⚠</div>
+    </div>
+  </div>
+
+  <!-- COMPARE LEGEND -->
+  <div class="compare-banner">
+    <div class="label">凡例</div>
+    <div class="compare-legend">
+      <div class="legend-item">
+        <div class="legend-swatch" style="background:var(--gray-400);"></div>
+        2025年（OBIC戦 + 富士通戦 合計114プレー）
+      </div>
+      <div class="legend-item">
+        <div class="legend-swatch" style="background:var(--navy-light);"></div>
+        2026年（IBM戦 40プレー — 本年度スカウティング対象）
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION: FRONT -->
+  <div class="section-header">
+    <div class="section-dot"></div>
+    <div class="section-title">ディフェンスフロント傾向</div>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="card">
+      <div class="card-title">フロント分布 — 年度比較 <span class="card-badge">全プレー</span></div>
+
+      <!-- OVER -->
+      <div class="dual-bar-row">
+        <div class="dual-bar-label">OVER</div>
+        <div class="dual-bar-tracks">
+          <div class="bar-track"><div class="bar-fill-2025" style="width:49.1%;"><span class="bar-pct">49.1%</span></div></div>
+          <div class="bar-track"><div class="bar-fill-2026" style="width:57.5%;"><span class="bar-pct">57.5%</span></div></div>
+        </div>
+        <div class="dual-bar-values">56/23</div>
+      </div>
+      <!-- BEAR5 -->
+      <div class="dual-bar-row">
+        <div class="dual-bar-label">BEAR5</div>
+        <div class="dual-bar-tracks">
+          <div class="bar-track"><div class="bar-fill-2025" style="width:17.5%;"><span class="bar-pct">17.5%</span></div></div>
+          <div class="bar-track"><div class="bar-fill-2026" style="width:0%;"></div></div>
+        </div>
+        <div class="dual-bar-values">20/0</div>
+      </div>
+      <!-- UNDER -->
+      <div class="dual-bar-row">
+        <div class="dual-bar-label">UNDER</div>
+        <div class="dual-bar-tracks">
+          <div class="bar-track"><div class="bar-fill-2025" style="width:15.8%;"><span class="bar-pct">15.8%</span></div></div>
+          <div class="bar-track"><div class="bar-fill-2026" style="width:12.5%;"><span class="bar-pct">12.5%</span></div></div>
+        </div>
+        <div class="dual-bar-values">18/5</div>
+      </div>
+      <!-- ODD -->
+      <div class="dual-bar-row">
+        <div class="dual-bar-label">ODD</div>
+        <div class="dual-bar-tracks">
+          <div class="bar-track"><div class="bar-fill-2025" style="width:2.6%;"></div></div>
+          <div class="bar-track"><div class="bar-fill-2026" style="width:12.5%;"><span class="bar-pct">12.5%</span></div></div>
+        </div>
+        <div class="dual-bar-values">3/5</div>
+      </div>
+      <!-- EVEN -->
+      <div class="dual-bar-row">
+        <div class="dual-bar-label">EVEN</div>
+        <div class="dual-bar-tracks">
+          <div class="bar-track"><div class="bar-fill-2025" style="width:0%;"></div></div>
+          <div class="bar-track"><div class="bar-fill-2026" style="width:10%;"><span class="bar-pct">10%</span></div></div>
+        </div>
+        <div class="dual-bar-values">0/4</div>
+      </div>
+      <!-- EYE -->
+      <div class="dual-bar-row">
+        <div class="dual-bar-label">EYE</div>
+        <div class="dual-bar-tracks">
+          <div class="bar-track"><div class="bar-fill-2025" style="width:5.3%;"></div></div>
+          <div class="bar-track"><div class="bar-fill-2026" style="width:5%;"></div></div>
+        </div>
+        <div class="dual-bar-values">6/2</div>
+      </div>
+
+      <div style="margin-top:14px; padding:10px 12px; background:rgba(232,0,60,0.05); border-radius:6px; border-left:3px solid var(--red-alert);">
+        <div style="font-size:11px; color:var(--red-alert); font-weight:600; margin-bottom:3px;">2025年から消えたフロント</div>
+        <div style="font-size:11px; color:var(--text-secondary);">BEAR5 (17.5% → 0%) — ゴールライン用フロントが消滅。EVEN/ODDが新たに増加。</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">ダウン別フロント — 2026年</div>
+      <table class="down-table">
+        <thead>
+          <tr>
+            <th>ダウン</th>
+            <th>主フロント</th>
+            <th>補足</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="pill pill-navy">1st (n=19)</span></td>
+            <td>OVER 84.2%</td>
+            <td>UNDER × 2のみ</td>
+          </tr>
+          <tr>
+            <td><span class="pill pill-amber">2nd (n=12)</span></td>
+            <td>OVER 58.3%</td>
+            <td>UNDER × 3, EVEN × 2</td>
+          </tr>
+          <tr>
+            <td><span class="pill pill-red">3rd (n=8)</span></td>
+            <td>ODD 62.5%</td>
+            <td>OVER 0% — 完全切替</td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="margin-top:14px; padding:10px 12px; background:rgba(0,50,200,0.05); border-radius:6px; border-left:3px solid var(--navy-light);">
+        <div style="font-size:11px; color:var(--navy-light); font-weight:600; margin-bottom:3px;">2025年との共通パターン</div>
+        <div style="font-size:11px; color:var(--text-secondary);">1st/2ndダウンはOVER主体。3rdダウンでフロントが変わる傾向は両年度で一致。2025年は3rdでBEAR5を多用していたが、2026年はODD/EVENに切り替わっている。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION: COVERAGE -->
+  <div class="section-header">
+    <div class="section-dot"></div>
+    <div class="section-title">カバレッジ傾向</div>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="card">
+      <div class="card-title">カバレッジ分布 — 年度比較</div>
+
+      <!-- 2025: BLIND dominant; 2026: 44/40/SWICH -->
+      <div style="margin-bottom:10px; font-size:10px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.08em; font-weight:600;">2025年 主要カバレッジ (n=114)</div>
+      <div class="bar-row-simple">
+        <div class="bar-name-s">BLIND</div>
+        <div class="bar-track-s"><div class="bar-fill-s" style="width:23.7%; background:var(--gray-400);"><span class="bar-val-s">23.7%</span></div></div>
+        <div class="bar-stat">27</div>
+      </div>
+      <div class="bar-row-simple">
+        <div class="bar-name-s">BUZZ</div>
+        <div class="bar-track-s"><div class="bar-fill-s" style="width:6.1%; background:var(--gray-400);"></div></div>
+        <div class="bar-stat">6.1%</div>
+      </div>
+      <div class="bar-row-simple">
+        <div class="bar-name-s">ROLL</div>
+        <div class="bar-track-s"><div class="bar-fill-s" style="width:6.1%; background:var(--gray-400);"></div></div>
+        <div class="bar-stat">6.1%</div>
+      </div>
+      <div class="bar-row-simple">
+        <div class="bar-name-s">42/4-2</div>
+        <div class="bar-track-s"><div class="bar-fill-s" style="width:9.6%; background:var(--gray-400);"><span class="bar-val-s">9.6%</span></div></div>
+        <div class="bar-stat">11</div>
+      </div>
+
+      <div style="margin: 14px 0 10px; font-size:10px; color:var(--navy-light); text-transform:uppercase; letter-spacing:0.08em; font-weight:600;">2026年 主要カバレッジ (n=40)</div>
+      <div class="bar-row-simple">
+        <div class="bar-name-s">44</div>
+        <div class="bar-track-s"><div class="bar-fill-s" style="width:20.6%; background:var(--navy-light);"><span class="bar-val-s">20.6%</span></div></div>
+        <div class="bar-stat">7</div>
+      </div>
+      <div class="bar-row-simple">
+        <div class="bar-name-s">40</div>
+        <div class="bar-track-s"><div class="bar-fill-s" style="width:17.6%; background:var(--navy-light);"><span class="bar-val-s">17.6%</span></div></div>
+        <div class="bar-stat">6</div>
+      </div>
+      <div class="bar-row-simple">
+        <div class="bar-name-s">SWICH/MOD</div>
+        <div class="bar-track-s"><div class="bar-fill-s" style="width:17.6%; background:var(--navy-light);"><span class="bar-val-s">17.6%</span></div></div>
+        <div class="bar-stat">6</div>
+      </div>
+      <div class="bar-row-simple">
+        <div class="bar-name-s">MINI</div>
+        <div class="bar-track-s"><div class="bar-fill-s" style="width:8.8%; background:var(--navy-light);"></div></div>
+        <div class="bar-stat">8.8%</div>
+      </div>
+      <div class="bar-row-simple">
+        <div class="bar-name-s">ROBBER</div>
+        <div class="bar-track-s"><div class="bar-fill-s" style="width:8.8%; background:var(--navy-light);"></div></div>
+        <div class="bar-stat">8.8%</div>
+      </div>
+
+      <div style="margin-top:12px; padding:10px 12px; background:rgba(240,120,0,0.05); border-radius:6px; border-left:3px solid var(--amber-warn);">
+        <div style="font-size:11px; color:var(--amber-warn); font-weight:600; margin-bottom:3px;">カバレッジ体系が大幅変化</div>
+        <div style="font-size:11px; color:var(--text-secondary);">2025年はBLINDが主体（マン系）だったが、2026年はCover 4系（44/40）とSWICH/MODが主体にシフト。ゾーン比率が大幅に増加している。</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">フォーメーション別カバレッジ — 2026年</div>
+      <div class="heat-wrap">
+        <table class="heat-matrix">
+          <thead>
+            <tr>
+              <th style="text-align:right;">Formation</th>
+              <th>n</th>
+              <th>44</th>
+              <th>40</th>
+              <th>SW/MOD</th>
+              <th>MINI</th>
+              <th>ROBBER</th>
+              <th>M FREE</th>
+              <th>他</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-lbl">DBS</td>
+              <td class="h1">18</td>
+              <td class="h3">7</td>
+              <td class="h2">3</td>
+              <td class="h3">6</td>
+              <td class="h0">—</td>
+              <td class="h1">1</td>
+              <td class="h0">—</td>
+              <td class="h0">1</td>
+            </tr>
+            <tr>
+              <td class="row-lbl">TRS</td>
+              <td class="h1">13</td>
+              <td class="h0">—</td>
+              <td class="h2">3</td>
+              <td class="h0">—</td>
+              <td class="h2">3</td>
+              <td class="h1">1</td>
+              <td class="h0">—</td>
+              <td class="h2">6</td>
+            </tr>
+            <tr>
+              <td class="row-lbl">Empty</td>
+              <td class="h1">2</td>
+              <td class="h0">—</td>
+              <td class="h0">—</td>
+              <td class="h0">—</td>
+              <td class="h0">—</td>
+              <td class="h0">—</td>
+              <td class="h3">2</td>
+              <td class="h0">—</td>
+            </tr>
+            <tr>
+              <td class="row-lbl">BoTH WING</td>
+              <td class="h1">2</td>
+              <td class="h0">—</td>
+              <td class="h0">—</td>
+              <td class="h0">—</td>
+              <td class="h0">—</td>
+              <td class="h0">—</td>
+              <td class="h0">—</td>
+              <td class="h2">2</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top:14px; font-size:11px; color:var(--text-secondary); line-height:1.6;">
+        <strong style="color:var(--text-primary);">DBS</strong> → 44かSWICH/MOD (7+6 = 72%)<br>
+        <strong style="color:var(--text-primary);">TRS</strong> → 40かMINI (3+3 = 46%) + その他多様<br>
+        <strong style="color:var(--red-alert); font-weight:600;">Empty</strong> → M FREE 100% + ブリッツ確定
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION: BLITZ -->
+  <div class="section-header">
+    <div class="section-dot"></div>
+    <div class="section-title">ブリッツ傾向 — 詳細比較</div>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="card">
+      <div class="card-title">ダウン別ブリッツ率 — 年度比較</div>
+      <table class="down-table">
+        <thead>
+          <tr>
+            <th>ダウン</th>
+            <th class="col-2025" style="color:var(--gray-400);">2025年</th>
+            <th class="col-2026" style="color:var(--navy-light);">2026年</th>
+            <th>変化</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1st Down</td>
+            <td class="val-2025">21.7%</td>
+            <td class="val-2026">15.8%</td>
+            <td class="val-change"><span class="change-down">▼ 5.9pt</span></td>
+          </tr>
+          <tr>
+            <td>2nd Down</td>
+            <td class="val-2025">36.4%</td>
+            <td class="val-2026"><span class="pill pill-red">41.7%</span></td>
+            <td class="val-change"><span class="change-up">▲ 5.3pt</span></td>
+          </tr>
+          <tr>
+            <td>3rd Down</td>
+            <td class="val-2025">26.3%</td>
+            <td class="val-2026"><span class="pill pill-green">0%</span></td>
+            <td class="val-change"><span class="change-down">▼ 26.3pt</span></td>
+          </tr>
+          <tr>
+            <td>全体</td>
+            <td class="val-2025">27.2%</td>
+            <td class="val-2026">22.5%</td>
+            <td class="val-change"><span class="change-down">▼ 4.7pt</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="margin-top:14px; padding:10px 12px; background:rgba(232,0,60,0.05); border-radius:6px; border-left:3px solid var(--red-alert);">
+        <div style="font-size:11px; color:var(--red-alert); font-weight:600; margin-bottom:3px;">最重要変化: 3rdダウン ブリッツ消滅</div>
+        <div style="font-size:11px; color:var(--text-secondary);">2025年は3rdダウンに26.3%のブリッツを仕掛けていたが、2026年は完全にゼロ。代わりにODD/EVENフロント＋スタントで守る戦術に転換。QBはドロップバックの時間が確保できる。</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">ブリッツ種類 — 年度比較</div>
+
+      <div style="margin-bottom:8px; font-size:10px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.08em; font-weight:600;">2025年 (n=31)</div>
+      <div class="bar-row-simple">
+        <div class="bar-name-s">W@Open</div>
+        <div class="bar-track-s"><div class="bar-fill-s" style="width:38.7%; background:var(--gray-400);"><span class="bar-val-s">38.7%</span></div></div>
+        <div class="bar-stat">12</div>
+      </div>
+      <div class="bar-row-simple">
+        <div class="bar-name-s">W@B</div>
+        <div class="bar-track-s"><div class="bar-fill-s" style="width:19.4%; background:var(--gray-400);"><span class="bar-val-s">19.4%</span></div></div>
+        <div class="bar-stat">6</div>
+      </div>
+      <div class="bar-row-simple">
+        <div class="bar-name-s">S@Open</div>
+        <div class="bar-track-s"><div class="bar-fill-s" style="width:12.9%; background:var(--gray-400);"></div></div>
+        <div class="bar-stat">12.9%</div>
+      </div>
+      <div class="bar-row-simple">
+        <div class="bar-name-s">X SMACH</div>
+        <div class="bar-track-s"><div class="bar-fill-s" style="width:6.5%; background:var(--gray-400);"></div></div>
+        <div class="bar-stat">6.5%</div>
+      </div>
+
+      <div style="margin: 12px 0 8px; font-size:10px; color:var(--navy-light); text-transform:uppercase; letter-spacing:0.08em; font-weight:600;">2026年 (n=9)</div>
+      <div class="bar-row-simple">
+        <div class="bar-name-s">W@B</div>
+        <div class="bar-track-s"><div class="bar-fill-s" style="width:33.3%; background:var(--navy-light);"><span class="bar-val-s">33.3%</span></div></div>
+        <div class="bar-stat">3</div>
+      </div>
+      <div class="bar-row-simple">
+        <div class="bar-name-s">W@A</div>
+        <div class="bar-track-s"><div class="bar-fill-s" style="width:22.2%; background:var(--navy-light);"><span class="bar-val-s">22.2%</span></div></div>
+        <div class="bar-stat">2</div>
+      </div>
+      <div class="bar-row-simple">
+        <div class="bar-name-s">S@Open</div>
+        <div class="bar-track-s"><div class="bar-fill-s" style="width:22.2%; background:var(--navy-light);"><span class="bar-val-s">22.2%</span></div></div>
+        <div class="bar-stat">2</div>
+      </div>
+      <div class="bar-row-simple">
+        <div class="bar-name-s">M@B</div>
+        <div class="bar-track-s"><div class="bar-fill-s" style="width:11.1%; background:var(--navy-light);"></div></div>
+        <div class="bar-stat">11.1%</div>
+      </div>
+      <div class="bar-row-simple">
+        <div class="bar-name-s">SF@B</div>
+        <div class="bar-track-s"><div class="bar-fill-s" style="width:11.1%; background:var(--navy-light);"></div></div>
+        <div class="bar-stat">11.1%</div>
+      </div>
+      <div style="margin-top:10px; font-size:11px; color:var(--text-secondary);">W@Open（2025年最多）が消え、W@BとW@Aが主体に。ブリッツはよりBサイド（弱サイド）集中傾向。</div>
+    </div>
+  </div>
+
+  <!-- SECTION: STUNT -->
+  <div class="section-header">
+    <div class="section-dot"></div>
+    <div class="section-title">スタント傾向</div>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="card">
+      <div class="card-title">2025年 スタント <span class="card-badge">n=29プレーに記録</span></div>
+      <div class="stunt-row">
+        <div class="stunt-badge">
+          <span class="stunt-count">15</span>
+          <span class="stunt-name">E IN</span>
+        </div>
+        <div class="stunt-badge">
+          <span class="stunt-count">13</span>
+          <span class="stunt-name">READ</span>
+        </div>
+        <div class="stunt-badge">
+          <span class="stunt-count">5</span>
+          <span class="stunt-name">WITCH</span>
+        </div>
+        <div class="stunt-badge">
+          <span class="stunt-count">3</span>
+          <span class="stunt-name">A DROP</span>
+        </div>
+        <div class="stunt-badge">
+          <span class="stunt-count">2</span>
+          <span class="stunt-name">TA X</span>
+        </div>
+        <div class="stunt-badge">
+          <span class="stunt-count">1</span>
+          <span class="stunt-name">AT X</span>
+        </div>
+        <div class="stunt-badge">
+          <span class="stunt-count">1</span>
+          <span class="stunt-name">W DROP TO OVER</span>
+        </div>
+      </div>
+      <div style="margin-top:12px; font-size:11px; color:var(--text-secondary);">E INとREADが圧倒的主体（28/29 = 96.5%）。シンプルかつ効果的なスタント構成。</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">2026年 スタント <span class="card-badge">n=17プレーに記録</span></div>
+      <div class="stunt-row">
+        <div class="stunt-badge new-badge">
+          <span class="stunt-count">6</span>
+          <span class="stunt-name">WITCH</span>
+          <span class="new-tag">↑ 増</span>
+        </div>
+        <div class="stunt-badge new-badge">
+          <span class="stunt-count">3</span>
+          <span class="stunt-name">AT X</span>
+          <span class="new-tag">↑ 増</span>
+        </div>
+        <div class="stunt-badge new-badge">
+          <span class="stunt-count">3</span>
+          <span class="stunt-name">T SLANT</span>
+          <span class="new-tag">NEW</span>
+        </div>
+        <div class="stunt-badge new-badge">
+          <span class="stunt-count">2</span>
+          <span class="stunt-name">EN X</span>
+          <span class="new-tag">NEW</span>
+        </div>
+        <div class="stunt-badge">
+          <span class="stunt-count">1</span>
+          <span class="stunt-name">M SPY</span>
+        </div>
+        <div class="stunt-badge">
+          <span class="stunt-count">1</span>
+          <span class="stunt-name">W SLANT</span>
+        </div>
+        <div class="stunt-badge">
+          <span class="stunt-count">1</span>
+          <span class="stunt-name">A IN</span>
+        </div>
+      </div>
+      <div style="margin-top:12px; padding:10px 12px; background:rgba(240,120,0,0.05); border-radius:6px; border-left:3px solid var(--amber-warn);">
+        <div style="font-size:11px; color:var(--amber-warn); font-weight:600; margin-bottom:3px;">スタント体系が変化</div>
+        <div style="font-size:11px; color:var(--text-secondary);">E INとREADが消滅し、WITCH・AT X・T SLANT・EN Xが主体に。より多様なスタントパターンへ移行。OLはこれらのスタントに対応した練習が必要。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION: YOY SUMMARY TABLE -->
+  <div class="section-header">
+    <div class="section-dot"></div>
+    <div class="section-title">主要指標 年度比較サマリー</div>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px;">
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th style="text-align:left;">指標</th>
+          <th class="col-2025">2025年 (n=114)</th>
+          <th class="col-2026">2026年 (n=40)</th>
+          <th>変化</th>
+          <th style="text-align:left;">評価・備考</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="metric-name">ベースフロント</td>
+          <td class="val-2025">OVER 49.1%</td>
+          <td class="val-2026">OVER 57.5%</td>
+          <td class="val-change"><span class="change-up">▲ 8.4pt</span></td>
+          <td style="font-size:11px; color:var(--text-secondary);">OVERへの依存度が高まっている</td>
+        </tr>
+        <tr>
+          <td class="metric-name">BEAR5使用率</td>
+          <td class="val-2025">17.5%</td>
+          <td class="val-2026">0%</td>
+          <td class="val-change"><span class="change-down">▼ 完全廃止</span></td>
+          <td style="font-size:11px; color:var(--text-secondary);">ゴールライン戦術が変化した可能性</td>
+        </tr>
+        <tr>
+          <td class="metric-name">全体ブリッツ率</td>
+          <td class="val-2025">27.2%</td>
+          <td class="val-2026">22.5%</td>
+          <td class="val-change"><span class="change-down">▼ 4.7pt</span></td>
+          <td style="font-size:11px; color:var(--text-secondary);">ブリッツ全体は減少傾向</td>
+        </tr>
+        <tr>
+          <td class="metric-name">1stダウン ブリッツ</td>
+          <td class="val-2025">21.7%</td>
+          <td class="val-2026">15.8%</td>
+          <td class="val-change"><span class="change-down">▼ 5.9pt</span></td>
+          <td style="font-size:11px; color:var(--text-secondary);">初手のブリッツは減少</td>
+        </tr>
+        <tr>
+          <td class="metric-name">2ndダウン ブリッツ</td>
+          <td class="val-2025">36.4%</td>
+          <td class="val-2026" style="color:var(--red-alert);">41.7%</td>
+          <td class="val-change"><span class="change-up">▲ 5.3pt</span></td>
+          <td style="font-size:11px; color:var(--red-alert); font-weight:500;">2ndダウンは要注意 — 最高警戒</td>
+        </tr>
+        <tr>
+          <td class="metric-name">3rdダウン ブリッツ</td>
+          <td class="val-2025">26.3%</td>
+          <td class="val-2026" style="color:var(--green-safe);">0%</td>
+          <td class="val-change"><span class="change-down">▼ 26.3pt</span></td>
+          <td style="font-size:11px; color:var(--green-safe); font-weight:500;">3rdは安全 — ドロップバック可能</td>
+        </tr>
+        <tr>
+          <td class="metric-name">主要カバレッジ体系</td>
+          <td class="val-2025">BLIND主体</td>
+          <td class="val-2026">44/40主体</td>
+          <td class="val-change"><span class="change-same">体系変化</span></td>
+          <td style="font-size:11px; color:var(--text-secondary);">マン→ゾーンへ移行</td>
+        </tr>
+        <tr>
+          <td class="metric-name">主要スタント</td>
+          <td class="val-2025">E IN / READ</td>
+          <td class="val-2026">WITCH / AT X</td>
+          <td class="val-change"><span class="change-same">完全刷新</span></td>
+          <td style="font-size:11px; color:var(--text-secondary);">スタント体系が変更</td>
+        </tr>
+        <tr>
+          <td class="metric-name">Empty対応 ブリッツ</td>
+          <td class="val-2025">28.6%</td>
+          <td class="val-2026" style="color:var(--red-alert);">100%</td>
+          <td class="val-change"><span class="change-up">▲ 71.4pt</span></td>
+          <td style="font-size:11px; color:var(--red-alert); font-weight:500;">Empty = ブリッツ確定（n=2）</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- SECTION: GAMEPLAN -->
+  <div class="section-header">
+    <div class="section-dot"></div>
+    <div class="section-title">ゲームプラン推奨事項</div>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="insight-grid">
+    <div class="insight-card ic-red">
+      <div class="insight-icon">🚨</div>
+      <div class="insight-title">2ndダウンは最高警戒 — アンチブリッツ必須</div>
+      <div class="insight-body">2ndダウンのブリッツ率41.7%は2025年より増加。スクリーンパス・クイックゲーム・カウンターをメニューに必ず入れること。QBのホットルートが機能するか確認を。</div>
+    </div>
+    <div class="insight-card ic-green">
+      <div class="insight-icon">✅</div>
+      <div class="insight-title">3rdダウンはドロップバックの時間あり</div>
+      <div class="insight-body">3rdダウンのブリッツが2025年26.3%から0%へ消滅。ODD/EVENフロント＋スタントで守る戦術に転換。QBは時間を使えるので中・深のルートを積極的に狙える。</div>
+    </div>
+    <div class="insight-card ic-red">
+      <div class="insight-icon">⚡</div>
+      <div class="insight-title">Empty隊形はブリッツ確定と想定せよ</div>
+      <div class="insight-body">2026年のEmpty使用は2プレーとも100%ブリッツ＋M FREE。2025年の28.6%から大幅増。Emptyを使う際は必ずホットルートをコールし、シングルハイへのバーティカルを準備すること。</div>
+    </div>
+    <div class="insight-card ic-gold">
+      <div class="insight-icon">📋</div>
+      <div class="insight-title">カバレッジがゾーン主体に — ルートツリーを調整</div>
+      <div class="insight-body">2025年のBLIND（マン）主体から、2026年は44/40/SWICH（ゾーン）主体に転換。ゾーン破りのルーツ（カップ・シーム・ホールなど）を優先的に入れること。マン向けのルートのみに頼らない。</div>
+    </div>
+    <div class="insight-card ic-navy">
+      <div class="insight-icon">🏈</div>
+      <div class="insight-title">OVERフロントへの対応策を徹底</div>
+      <div class="insight-body">1st/2ndダウンはOVER一択に近い（57.5%）。2025年比でさらに高まっている。OVERに対するランプレーのギャップ（Cギャップ、Bギャップ）を確認しておくこと。</div>
+    </div>
+    <div class="insight-card ic-amber">
+      <div class="insight-icon">⚠️</div>
+      <div class="insight-title">スタントが刷新 — OLは要練習</div>
+      <div class="insight-body">2025年のE IN/READが消え、WITCH（6回）・AT X（3回）・T SLANT（3回）・EN X（2回）に切り替わっている。OLはこれらのスタントに対するブロッキングアサインメントを確認すること。</div>
+    </div>
+  </div>
+
+  <!-- NOTE -->
+  <div style="margin-top: 8px; padding: 14px 18px; background: white; border: 0.5px solid var(--border); border-radius: 8px;">
+    <div style="font-size:11px; color:var(--text-muted); line-height:1.7;">
+      <strong style="color:var(--text-secondary);">⚠ サンプルサイズについて</strong><br>
+      2026年データはIBM戦1試合分（40プレー）のみ。一部の傾向（Emptyへのブリッツ100%など）はサンプルが少なく、過度に一般化しないよう注意。2025年データ（114プレー）と組み合わせて判断することを推奨。今後の追加試合データで精度向上が期待できる。
+    </div>
+  </div>
+
+</div><!-- /.main -->
+
+<div class="footer">
+  <strong>IBM BIG BLUE</strong> — Defensive Scouting Report / ノジマ相模原ライズ &nbsp;|&nbsp;
+  Generated: 2026-05-13 &nbsp;|&nbsp;
+  Data: 2025 OBIC戦(57p) + 富士通戦(57p) + 2026 IBM戦(40p) = 154 plays total &nbsp;|&nbsp;
+  Confidential — Internal Use Only
+</div>
+
+</body>
+</html>
